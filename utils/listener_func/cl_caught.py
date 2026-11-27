@@ -130,9 +130,6 @@ async def catchlist_caught_listener(
                 f"{member.mention} you no longer need {format_ball(ball_used)}! "
                 f"You can remove it from your `{command}` ball order."
             )
-        """elif result.exp_needed is not None:
-            await after_message.channel.send(
-                f"{member.mention} you need **{result.exp_needed:,} EXP** to rank up!"
-            )"""
+
     finally:
         _caught_messages_in_flight.discard(after_message.id)
