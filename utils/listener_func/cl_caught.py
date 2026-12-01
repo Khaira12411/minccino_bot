@@ -113,7 +113,7 @@ async def catchlist_caught_listener(
         processed_caught_catchlist_messages.add(after_message.id)
         if result.rank_data_missing:
             pretty_log(
-                tag="warn",
+                tag="info",
                 message=f"Missing rank EXP for user {member.id}; refresh the catchlist or profile.",
                 label="CatchlistCaughtListener",
             )
