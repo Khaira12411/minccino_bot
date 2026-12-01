@@ -262,11 +262,8 @@ async def apply_catchlist_catch(
             ]
             if not matching:
                 return None
-            if len(matching) != 1:
-                raise ValueError(
-                    f"Duplicate catchlist entry for user {user_id}: {pokemon_name} ({catch_type})"
-                )
-            mon = matching[0]
+            # Stored data may contain duplicates; prefer an incomplete entry.
+            mon = next((m for m in matching if not m["completion"]), matching[0])
             if mon["completion"] or normalize_ball_type(
                 mon["ball_type"]
             ) != normalize_ball_type(ball_used):
