@@ -79,6 +79,7 @@ from utils.listener_func.waterstate_listener import on_waterstate_message
 from utils.listener_func.wb_reg_listener import register_wb_battle_reminder
 from utils.listener_func.weekly_stats_syncer import weekly_stats_syncer
 from utils.loggers.pretty_logs import pretty_log
+from utils.listener_func.catchlist_balls_listener import catchlist_balls_listener
 
 weekly_stats_trigger = "**Clan Weekly Stats — Straymons**"
 battle_won_trigger = "won the battle! :tada:"
@@ -166,6 +167,7 @@ class MessageCreateListener(commands.Cog):
                 and not message.webhook_id
             ):
                 return
+            content = message.content
             # ————————————————————————————————
             # 🧪 Message Test Listener
             # ————————————————————————————————
@@ -190,7 +192,12 @@ class MessageCreateListener(commands.Cog):
                     label="Pin Command Listener",
                 )
                 await pin_command_listener(bot=self.bot, message=message)
-
+            # ————————————————————————————————
+            # 🩵 Catchlist Balls Listener
+            # ————————————————————————————————
+            if not message.author.bot and content.strip().lower() == "!cl_balls":
+                await catchlist_balls_listener(message)
+                return
             # ————————————————————————————————
             # 📊 Weakness Chart and General Processing
             # ————————————————————————————————
