@@ -75,7 +75,7 @@ class CentralLoop(commands.Cog):
                 await special_battle_timer_checker(bot=self.bot)
 
                 # 🎅 Check if any Secret Santa reminders are due
-                # await secret_santa_timer_checker(bot=self.bot)
+                await secret_santa_timer_checker(bot=self.bot)
 
                 # 🐱 Check if any pokemeow timers are due
                 await pokemeow_timer_checker(bot=self.bot)
@@ -116,7 +116,7 @@ async def setup(bot: commands.Bot):
     print("  ✅ 🦭  pokemon_reminder_checker")
     print("  ✅ 💧  berry_water_reminder")
     print("  ✅ 🍓  berry_reminder_checker")
-    # print("  ✅ ⏰  special_battle_timer_checker")
-    # print("  ✅ 🎅  secret_santa_timer_checker")
+    print("  ✅ ⏰  special_battle_timer_checker")
+    print("  ✅ 🎅  secret_santa_timer_checker")
     print("  🧭 CentralLoop ticking every 60 seconds!")
     print("  ─────────────────────────────────────────────\n")
