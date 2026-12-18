@@ -30,7 +30,8 @@ async def fetch_spooky_hour(bot: discord.Client):
         return None
 
 
-NPC_ID_MAP = {"alph_scientist": 970}
+SPECIAL_NPC_ID = 964
+NPC_ID_MAP = {"alph_scientist": 970, "xmas red": SPECIAL_NPC_ID}
 
 
 # 🍭 Background task to check special battle timers

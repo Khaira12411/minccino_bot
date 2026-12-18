@@ -72,6 +72,7 @@ from utils.listener_func.secret_santa_listener import (
     secret_santa_timer_listener,
 )
 from utils.listener_func.special_battle_npc_listener import (
+    challenge_unavailable_listener,
     special_battle_npc_listener,
     special_battle_npc_timer_listener,
 )
@@ -118,8 +119,8 @@ triggers = {
 }
 
 
-UNOWN_NPC_NA_LINE = ":x: You can only challenge the **Alph Scientist** once every"
-
+UNOWN_NPC_NA_LINE = "❌ You can only challenge the **Alph Scientist** once every"
+SPECIAL_NPC_NAME = "XMAS Red"
 
 def get_number_after_exclamation(text):
     match = re.search(r"!\s*(\d+)", text)
@@ -424,7 +425,7 @@ class MessageCreateListener(commands.Cog):
                         await egg_hatched_listener(bot=self.bot, message=message)
 
                 # ————————————————————————————————
-                # ⚔️ Special Battle NPC Listener (Disabled for Now)
+                # ⚔️ Special Battle NPC Listener (Alph Scientist)
                 # ————————————————————————————————
                 if first_embed:
                     if (
@@ -436,15 +437,53 @@ class MessageCreateListener(commands.Cog):
                             "info",
                             f"🔹 Matched Special Battle NPC Listener | message_id={message.id}",
                         )
-                        await special_battle_npc_listener(bot=self.bot, message=message)
+                        await special_battle_npc_listener(
+                            bot=self.bot, message=message, npc_name="alph_scientist"
+                        )
                 if content and UNOWN_NPC_NA_LINE in content:
                     pretty_log(
                         "info",
-                        f"🔹 Matched Special Battle NPC Timer Listener for XMAS BLUE | message_id={message.id}",
+                        f"🔹 Matched Special Battle NPC Timer Listener for Alph Scientist | message_id={message.id}",
                     )
                     await special_battle_npc_timer_listener(
-                        bot=self.bot, message=message
+                        bot=self.bot, message=message, npc_name="alph_scientist"
                     )
+
+                # ————————————————————————————————
+                # 🩵 Special Battle NPC Listeners (XMAS RED)
+                # ————————————————————————————————
+                if first_embed:
+                    if (
+                        first_embed.description
+                        and "challenged" in first_embed.description
+                        and f"**{SPECIAL_NPC_NAME}** to a battle!"
+                        in first_embed.description
+                    ):
+                        pretty_log(
+                            "info",
+                            f"🔹 Matched Special Battle NPC Listener | message_id={message.id}",
+                        )
+                        await special_battle_npc_listener(
+                            bot=self.bot,
+                            message=message,
+                            npc_name=SPECIAL_NPC_NAME.lower(),
+                        )
+                    if (
+                        first_embed.title
+                        and f"Battle {SPECIAL_NPC_NAME}!" in first_embed.title
+                        and first_embed.description
+                        and f"You can battle {SPECIAL_NPC_NAME} in"
+                        in first_embed.description
+                    ):
+                        pretty_log(
+                            "info",
+                            f"🔹 Matched Special Battle NPC Timer Listener for {SPECIAL_NPC_NAME} | message_id={message.id}",
+                        )
+                        await challenge_unavailable_listener(
+                            bot=self.bot,
+                            message=message,
+                            npc_name=SPECIAL_NPC_NAME.lower(),
+                        )
                 # ————————————————————————————————
                 # 🛡️ Captcha Alert Listener
                 # ————————————————————————————————
