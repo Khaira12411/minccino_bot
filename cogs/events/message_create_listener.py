@@ -109,7 +109,7 @@ BANNED_PERKS_PHRASES = {"PokeMeow Clans — Perks Info", "PokeMeow Clans — Ran
 secret_santa_phrases = [
     "You sent <:PokeCoin:666879070650236928>",
     "to a random user!",
-    "Your odds to receive items was boosted by",
+    "Your odds to receive items were boosted by",
     "You received",
 ]
 triggers = {
@@ -629,7 +629,7 @@ class MessageCreateListener(commands.Cog):
                 # 🎅 Secret Santa Timer Listener
                 # ————————————————————————————————
                 if message.content:
-                    if ":x: You may send out another gift on" in message.content:
+                    if "❌ You may send out another gift on" in message.content:
                         pretty_log(
                             "info",
                             f"🎅 Matched Secret Santa Timer Listener | Message ID: {message.id} | Channel: {message.channel.name}",
