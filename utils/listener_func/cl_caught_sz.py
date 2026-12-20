@@ -3,6 +3,7 @@ import re
 import discord
 
 from utils.cache.cache_list import catchlist_cache, processed_catchlist_sz_catches
+from utils.cache.user_alert_cache import fetch_user_alert_notify_cache
 from utils.database.catchlist_db import apply_catchlist_catch
 from utils.essentials.ball_names import normalize_ball_type
 from utils.essentials.pokemeow_helpers import get_pokemeow_reply_or_interaction_member
@@ -64,8 +65,11 @@ async def catchlist_sz_caught_listener(
     from utils.cache.catchlist_cache import is_catchlist_mons_missing
 
     if is_catchlist_mons_missing(member.id):
-        content = f"{member.mention} your catchlist is missing Pokémon entries. Please check `;catchlist` and scroll thru the pages."
-        await before_message.channel.send(content)
+        alert_type = fetch_user_alert_notify_cache(member.id, "catchlist")
+        if alert_type in ("on", "on_no_pings"):
+            recipient = member.mention if alert_type == "on" else f"**{member.name}**"
+            content = f"{recipient} your catchlist is missing Pokémon entries. Please check `;catchlist` and scroll thru the pages."
+            await before_message.channel.send(content)
         return
     # Check if pokemon has entry in catchlist for this member
     from utils.cache.catchlist_cache import get_mon_data_in_catchlist
@@ -99,8 +103,10 @@ async def catchlist_sz_caught_listener(
                 message=f"Missing rank EXP for user {member.id}; refresh the catchlist or profile.",
                 label="CatchlistCaughtListener",
             )
-        if result.rank_up:
-            content = f"{member.mention} you have ranked up! Please check ;catchlist for your new rank!"
+        alert_type = fetch_user_alert_notify_cache(member.id, "catchlist")
+        if result.rank_up and alert_type in ("on", "on_no_pings"):
+            recipient = member.mention if alert_type == "on" else f"**{member.name}**"
+            content = f"{recipient} you have ranked up! Please check ;catchlist for your new rank!"
             await after_message.channel.send(content)
 
     finally:

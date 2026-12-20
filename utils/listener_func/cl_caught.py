@@ -7,6 +7,7 @@ from utils.cache.cache_list import (
     processed_caught_catchlist_messages,
     processed_spawn_messages,
 )
+from utils.cache.user_alert_cache import fetch_user_alert_notify_cache
 from utils.database.catchlist_db import apply_catchlist_catch
 from utils.essentials.ball_names import format_ball, normalize_ball_type
 from utils.essentials.pokemeow_helpers import get_pokemeow_reply_or_interaction_member
@@ -74,8 +75,11 @@ async def catchlist_caught_listener(
     from utils.cache.catchlist_cache import is_catchlist_mons_missing
 
     if is_catchlist_mons_missing(member.id):
-        content = f"{member.mention} your catchlist is missing Pokémon entries. Please check `;catchlist` and scroll thru the pages."
-        await before_message.channel.send(content)
+        alert_type = fetch_user_alert_notify_cache(member.id, "catchlist")
+        if alert_type in ("on", "on_no_pings"):
+            recipient = member.mention if alert_type == "on" else f"**{member.name}**"
+            content = f"{recipient} your catchlist is missing Pokémon entries. Please check `;catchlist` and scroll thru the pages."
+            await before_message.channel.send(content)
         return
 
     # Check if pokemon has entry in catchlist for this member
@@ -117,17 +121,21 @@ async def catchlist_caught_listener(
                 message=f"Missing rank EXP for user {member.id}; refresh the catchlist or profile.",
                 label="CatchlistCaughtListener",
             )
-        if result.rank_up:
-            content = f"{member.mention} you have ranked up! Please check ;catchlist for your new rank!"
+        alert_type = fetch_user_alert_notify_cache(member.id, "catchlist")
+        recipient = member.mention if alert_type == "on" else f"**{member.name}**"
+        if result.rank_up and alert_type in ("on", "on_no_pings"):
+            content = f"{recipient} you have ranked up! Please check ;catchlist for your new rank!"
             await after_message.channel.send(content)
         from utils.cache.catchlist_cache import is_ball_still_needed
 
-        if ball_used not in DEFAULT_BALLS and not is_ball_still_needed(
-            member.id, catch_type, ball_used
+        if (
+            alert_type in ("on", "on_no_pings")
+            and ball_used not in DEFAULT_BALLS
+            and not is_ball_still_needed(member.id, catch_type, ball_used)
         ):
             command = ";f" if catch_type == ";fish" else ";p"
             await after_message.channel.send(
-                f"{member.mention} you no longer need {format_ball(ball_used)}! "
+                f"{recipient} you no longer need {format_ball(ball_used)}! "
                 f"You can remove it from your `{command}` ball order."
             )
 

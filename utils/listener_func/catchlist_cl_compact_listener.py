@@ -8,7 +8,6 @@ from utils.database.catchlist_db import upsert_catchlist, upsert_catchlist_rank
 from utils.essentials.ball_names import normalize_ball_type
 from utils.essentials.balls_to_bring import build_balls_to_bring_embed
 from utils.essentials.pokemeow_helpers import get_pokemeow_reply_or_interaction_member
-from utils.loggers.debug_log import debug_log
 from utils.loggers.pretty_logs import pretty_log
 
 CATCHLIST_CACHE_TTL = 30 * 60
@@ -237,12 +236,6 @@ async def parse_catchlist_cl_compact(
     member = await get_pokemeow_reply_or_interaction_member(message)
     if not member:
         return None
-    from utils.cache.user_alert_cache import fetch_user_alert_notify_cache
-
-    catchlist_alert_type = fetch_user_alert_notify_cache(member.id, "catchlist")
-    if not catchlist_alert_type:
-        debug_log(f"No catchlist alert info for member {member.id}")
-        return
 
     now = time.monotonic()
     for message_id, state in list(_catchlist_pages.items()):
