@@ -64,7 +64,11 @@ from utils.listener_func.pin_command_listener import pin_command_listener
 from utils.listener_func.pokemon_pin_numbers_listener import (
     pokemon_pin_numbers_listener,
 )
-from utils.listener_func.pokemon_timer import detect_pokemeow_reply
+from utils.listener_func.pokemon_timer import (
+    cd_machine_phrase,
+    cd_machine_wait_phrase,
+    detect_pokemeow_reply,
+)
 from utils.listener_func.relics_listener import handle_relics_message
 from utils.listener_func.reminder_embed_handler import handle_reminder_embed
 from utils.listener_func.secret_santa_listener import (
@@ -257,6 +261,23 @@ class MessageCreateListener(commands.Cog):
                                 pin_number=pin_number,
                                 source="pokemon",
                             )
+                # ————————————————————————————————
+                # ⏲️ CD Machine Processing
+                # ————————————————————————————————
+                cd_machine_text = "\n".join(
+                    [content, first_embed_description]
+                )
+                if cd_machine_text and re.search(
+                    cd_machine_phrase, cd_machine_text, re.IGNORECASE
+                ):
+                    pretty_log(
+                        "info",
+                        f"Detected CD Machine trigger in message ID: {message.id}",
+                    )
+                    if re.search(
+                        cd_machine_wait_phrase, cd_machine_text, re.IGNORECASE
+                    ):
+                        await detect_pokemeow_reply(message)
                 # ————————————————————————————————
                 # 🛡️ Faction Ball Alert
                 # ————————————————————————————————
